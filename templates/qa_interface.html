@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>思政问答界面</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <!-- 自定义CSS -->
+    <style>
+        /* 背景图样式 */
+        body {
+            background-image: url('/static/images/4.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 半透明遮罩层 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        /* 容器样式 */
+        .container {
+            max-width: 1200px;
+            width: 95%;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            font-size: 2rem;
+        }
+
+        /* 用户信息栏 */
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .welcome-text {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .logout-btn {
+            color: #dc3545;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* 聊天记录容器 */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+
+        /* 消息样式 */
+        .message {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .user .message-avatar {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .bot .message-avatar {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .message.bot .message-content {
+            background-color: #e9ecef;
+            color: black;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .input-group input {
+            border-radius: 20px;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .btn {
+            border-radius: 20px;
+            padding: 12px 20px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+            border: none;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        /* 功能按钮区域 */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        /* 语音输入动画 */
+        .recording {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .action-buttons .btn {
+                min-width: 80px;
+                font-size: 0.8rem;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>基于RAG的思政对话管理系统</h1>
+
+    <!-- 用户信息栏 -->
+    <div class="user-info">
+        <span class="welcome-text">
+            <i class="fas fa-user"></i> 欢迎您，{{ username }}！
+        </span>
+        <div>
+            <a href="{{ url_for('upload_page') }}" class="me-3"><i class="fas fa-upload"></i> 上传文件</a>
+            <a href="{{ url_for('feedback') }}" class="me-3"><i class="fas fa-comment"></i> 反馈</a>
+            <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出</a>
+        </div>
+    </div>
+
+    <!-- 聊天记录容器 -->
+    <div class="chat-container" id="chatContainer">
+        <!-- 欢迎消息 -->
+        <div class="message bot">
+            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="message-content">
+                <strong>助手：</strong>
+                <p>您好！我是思政问答助手。您可以问我任何关于思想政治理论的问题，我会基于知识库为您解答。</p>
+                <div class="message-time">{{ now().strftime('%H:%M') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 输入区域 -->
+    <div class="input-area">
+        <div class="input-group">
+            <input type="text" id="questionInput" class="form-control"
+                   placeholder="请输入您的问题..." aria-label="Question" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" id="askButton">
+            <i class="fas fa-paper-plane"></i> 发送
+        </button>
+    </div>
+
+    <!-- 功能按钮区域 -->
+    <div class="action-buttons">
+        <button class="btn btn-success" id="voiceButton">
+            <i class="fas fa-microphone"></i> 语音输入
+        </button>
+        <button class="btn btn-info" id="speakButton">
+            <i class="fas fa-volume-up"></i> 朗读回复
+        </button>
+        <button class="btn btn-danger" id="clearButton">
+            <i class="fas fa-trash-alt"></i> 清空对话
+        </button>
+        <button class="btn btn-secondary" id="historyButton">
+            <i class="fas fa-history"></i> 历史记录
+        </button>
+    </div>
+</div>
+
+<!-- 引入jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        let isRecording = false;
+        let recognition = null;
+        let isSpeaking = false;
+
+        // 初始化语音识别
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'zh-CN';
+
+            recognition.onresult = function(event) {
+                const text = event.results[0][0].transcript;
+                $('#questionInput').val(text);
+                $('#voiceButton').removeClass('recording').html('<i class="fas fa-microphone"></i> 语音输入');
+                isRecording = false;
+
+                // 自动发送问题
+                setTimeout(function() {
+                    $('#askButton').click();
+                }, 500);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('语音识别错误:', event.error);
+                alert('语音识别失败: ' + event.error);
+                $('#voiceButton').removeClass('recording').html('<i class="fas fa-microphone"></i> 语音输入');
+                isRecording = false;
+            };
+
+            recognition.onend = function() {
+                if (isRecording) {
+                    $('#voiceButton').removeClass('recording').html('<i class="fas fa-microphone"></i> 语音输入');
+                    isRecording = false;
+                }
+            };
+        } else {
+            $('#voiceButton').prop('disabled', true).text('浏览器不支持语音输入');
+        }
+
+        // 提问按钮点击事件
+        $('#askButton').click(function() {
+            const question = $('#questionInput').val().trim();
+            if (question === "") {
+                alert("请输入一个问题！");
+                return;
+            }
+
+            // 显示用户提问
+            const currentTime = new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' });
+            $('#chatContainer').append(`
+                <div class="message user">
+                    <div class="message-avatar"><i class="fas fa-user"></i></div>
+                    <div class="message-content">
+                        <strong>你：</strong>
+                        <p>${escapeHtml(question)}</p>
+                        <div class="message-time">${currentTime}</div>
+                    </div>
+                </div>
+            `);
+
+            // 清空输入框
+            $('#questionInput').val('');
+
+            // 显示加载动画
+            $('#chatContainer').append(`
+                <div class="message bot" id="loadingMessage">
+                    <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="message-content">
+                        <strong>助手：</strong>
+                        <div class="loading"></div>
+                    </div>
+                </div>
+            `);
+
+            // 滚动到底部
+            scrollToBottom();
+
+            // 请求后端获取回答
+            $.ajax({
+                url: '/ask',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ question: question }),
+                success: function(data) {
+                    $('#loadingMessage').remove();
+
+                    if (data.answer) {
+                        $('#chatContainer').append(`
+                            <div class="message bot">
+                                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                                <div class="message-content">
+                                    <strong>助手：</strong>
+                                    <p>${escapeHtml(data.answer)}</p>
+                                    <div class="message-time">${currentTime}</div>
+                                </div>
+                            </div>
+                        `);
+                    } else {
+                        $('#chatContainer').append(`
+                            <div class="message bot">
+                                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                                <div class="message-content">
+                                    <strong>错误：</strong>
+                                    <p>${escapeHtml(data.error || '未知错误')}</p>
+                                </div>
+                            </div>
+                        `);
+                    }
+
+                    scrollToBottom();
+                },
+                error: function(xhr, status, error) {
+                    $('#loadingMessage').remove();
+                    alert('请求失败: ' + error);
+                }
+            });
+        });
+
+        // 语音输入按钮点击事件
+        $('#voiceButton').click(function() {
+            if (!recognition) {
+                alert('您的浏览器不支持语音识别功能');
+                return;
+            }
+
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                $(this).addClass('recording').html('<i class="fas fa-microphone-alt"></i> 录音中...');
+            } else {
+                recognition.stop();
+                isRecording = false;
+                $(this).removeClass('recording').html('<i class="fas fa-microphone"></i> 语音输入');
+            }
+        });
+
+        // 朗读回复按钮点击事件
+        $('#speakButton').click(function() {
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                $(this).html('<i class="fas fa-volume-up"></i> 朗读回复');
+            } else {
+                const lastBotMessage = $('.message.bot .message-content p').last().text();
+                if (lastBotMessage) {
+                    const utterance = new SpeechSynthesisUtterance(lastBotMessage);
+                    utterance.lang = 'zh-CN';
+                    utterance.onend = function() {
+                        isSpeaking = false;
+                        $('#speakButton').html('<i class="fas fa-volume-up"></i> 朗读回复');
+                    };
+                    window.speechSynthesis.speak(utterance);
+                    isSpeaking = true;
+                    $(this).html('<i class="fas fa-stop"></i> 停止朗读');
+                } else {
+                    alert('没有可朗读的回复');
+                }
+            }
+        });
+
+        // 清空对话按钮点击事件
+        $('#clearButton').click(function() {
+            if (confirm('确定要清空所有对话吗？')) {
+                $('#chatContainer').empty();
+
+                // 重新显示欢迎消息
+                const currentTime = new Date().toLocaleTimeString('zh-CN', { hour12: false, hour: '2-digit', minute: '2-digit' });
+                $('#chatContainer').append(`
+                    <div class="message bot">
+                        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="message-content">
+                            <strong>助手：</strong>
+                            <p>对话已清空。您可以继续提问！</p>
+                            <div class="message-time">${currentTime}</div>
+                        </div>
+                    </div>
+                `);
+            }
+        });
+
+        // 历史记录按钮点击事件
+        $('#historyButton').click(function() {
+            $.get('/chat-history', function(data) {
+                if (data.length > 0) {
+                    let historyHtml = '<div class="message bot"><div class="message-content"><strong>最近对话历史：</strong></div></div>';
+                    data.forEach(function(item) {
+                        historyHtml += `
+                            <div class="message user">
+                                <div class="message-avatar"><i class="fas fa-user"></i></div>
+                                <div class="message-content">
+                                    <p>${escapeHtml(item.question)}</p>
+                                    <div class="message-time">${item.time}</div>
+                                </div>
+                            </div>
+                            <div class="message bot">
+                                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                                <div class="message-content">
+                                    <p>${escapeHtml(item.answer)}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    $('#chatContainer').html(historyHtml);
+                    scrollToBottom();
+                } else {
+                    alert('暂无历史记录');
+                }
+            });
+        });
+
+        // 回车键发送
+        $('#questionInput').keypress(function(e) {
+            if (e.which == 13) {
+                $('#askButton').click();
+            }
+        });
+
+        // 滚动到底部函数
+        function scrollToBottom() {
+            const container = $('#chatContainer');
+            container.scrollTop(container[0].scrollHeight);
+        }
+
+        // HTML转义函数
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 自动聚焦到输入框
+        $('#questionInput').focus();
+    });
+</script>
+
+</body>
+</html>

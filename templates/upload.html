@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传文件</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- 引入 Google Fonts 中的好看字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <style>
+        /* 背景图样式 */
+        body {
+            background-image: url('{{ url_for('static', filename='images/4.jpg') }}');
+            background-size: cover; /* 背景图覆盖整个页面 */
+            background-position: center; /* 背景图居中 */
+            background-repeat: no-repeat; /* 防止背景图重复 */
+            background-attachment: fixed; /* 背景图固定，不随页面滚动 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column; /* 垂直排列标题和上传卡片 */
+        }
+
+        /* 半透明遮罩层 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5); /* 半透明黑色遮罩 */
+            z-index: -1; /* 将遮罩层放在背景图之上，内容之下 */
+        }
+
+        /* 标题样式 */
+        .main-title {
+            font-family: 'ZCOOL QingKe HuangYou', cursive; /* 使用 Google Fonts 中的字体 */
+            font-size: 2.5rem; /* 字体大小 */
+            color: #fff; /* 字体颜色 */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5); /* 文字阴影 */
+            margin-bottom: 20px; /* 与上传卡片的间距 */
+            text-align: center;
+        }
+
+        /* 卡片样式 */
+        .upload-card {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); /* 添加阴影 */
+            background-color: rgba(255, 255, 255, 0.9); /* 卡片背景半透明 */
+            z-index: 1; /* 确保卡片在遮罩层之上 */
+        }
+
+        .upload-card h2 {
+            font-size: 1.75rem;
+            margin-bottom: 25px;
+            color: #343a40;
+            text-align: center;
+        }
+
+        .custom-file-label {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .upload-btn {
+            width: 100%;
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .alert {
+            margin-top: 15px;
+        }
+
+        .file-name {
+            color: #007bff;
+            font-weight: 500;
+        }
+
+        .file-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 新增标题 -->
+    <div class="main-title">基于RAG的思政对话管理系统</div>
+
+    <!-- 上传卡片 -->
+    <div class="card upload-card">
+        <h2>上传文件</h2>
+
+        <!-- 显示消息 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} mt-4">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" enctype="multipart/form-data">
+            <!-- 选择文件 -->
+            <div class="mb-3">
+                <label for="file" class="form-label">选择文件（支持 PDF、Word、PPT、TXT）</label>
+                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt" required>
+            </div>
+
+            <!-- 显示选择的文件 -->
+            <div class="mb-3">
+                <div class="file-info">
+                    <span class="file-name" id="file-name"></span>
+                </div>
+            </div>
+
+            <!-- 上传按钮 -->
+            <button type="submit" class="btn btn-primary upload-btn">上传</button>
+        </form>
+
+        <!-- 跳转到问答界面的按钮 -->
+        <div class="mt-3">
+            <a href="{{ url_for('qa_interface') }}" class="btn btn-success w-100">进入问答界面</a>
+        </div>
+
+        <div class="footer">
+            <p><a href="{{ url_for('login') }}">返回首页</a></p>
+            <p><a href="{{ url_for('feedback') }}">提交反馈</a></p>
+        </div>
+    </div>
+</div>
+
+    <!-- 引入Bootstrap的JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 文件名显示 -->
+    <script>
+        // 当选择文件时，显示文件名
+        document.getElementById('file').addEventListener('change', function(e) {
+            const fileName = e.target.files[0] ? e.target.files[0].name : '';
+            document.getElementById('file-name').textContent = fileName;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户反馈</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-image: url('{{ url_for('static', filename='images/4.jpg') }}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        .main-title {
+            font-family: 'ZCOOL QingKe HuangYou', cursive;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .feedback-card {
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            background-color: rgba(255, 255, 255, 0.9);
+            z-index: 1;
+        }
+
+        .feedback-card h2 {
+            font-size: 1.75rem;
+            margin-bottom: 25px;
+            color: #343a40;
+            text-align: center;
+        }
+
+        .btn-primary {
+            width: 100%;
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .alert {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-title">基于RAG的思政对话管理系统</div>
+
+    <div class="card feedback-card">
+        <h2>用户反馈</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert alert-{{ messages[0][0] }} mt-4">
+                {{ messages[0][1] }}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="mb-3">
+                <label for="feedback_type" class="form-label">反馈类型</label>
+                <select class="form-control" id="feedback_type" name="feedback_type" required>
+                    <option value="功能建议">功能建议</option>
+                    <option value="错误报告">错误报告</option>
+                    <option value="用户体验问题">用户体验问题</option>
+                    <option value="其他">其他</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="feedback" class="form-label">反馈内容</label>
+                <textarea class="form-control" id="feedback" name="feedback" rows="5" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">提交反馈</button>
+        </form>
+
+        <div class="footer">
+            <p><a href="{{ url_for('upload_page') }}">返回上传页面</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
