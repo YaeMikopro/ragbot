@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>思政问答界面</title>
+    <!-- 引入Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入 Google Fonts 中的好看字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&family=ZCOOL+QingKe+HuangYou&display=swap" rel="stylesheet">
+    <!-- 自定义CSS -->
+    <style>
+        /* 背景图样式 */
+        body {
+            background-image: url('/static/images/4.jpg'); /* 使用与登录界面相同的背景图 */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Arial', sans-serif; /* 聊天界面使用默认字体 */
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 半透明遮罩层 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5); /* 半透明黑色遮罩 */
+            z-index: -1; /* 将遮罩层放在背景图之上，内容之下 */
+        }
+
+        /* 容器样式 */
+        .container {
+            max-width: 1000px;
+            width: 90%;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.9); /* 半透明白色背景 */
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+        }
+
+        /* 标题样式 */
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-family: 'ZCOOL QingKe HuangYou', cursive; /* 使用 Google Fonts 中的字体 */
+            font-size: 2.5rem; /* 字体大小 */
+        }
+
+        /* 聊天记录容器 */
+        .chat-container {
+            height: 600px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+
+        /* 消息样式 */
+        .message {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+            margin-left: 10px;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .message.user .message-content {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .message.bot .message-content {
+            background-color: #e9ecef;
+            color: black;
+        }
+
+        .message.user .message-content::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: 10px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent transparent transparent #007bff;
+        }
+
+        .message.bot .message-content::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 10px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: transparent #e9ecef transparent transparent;
+        }
+
+        /* 输入框样式 */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            border-radius: 20px;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        /* 按钮样式 */
+        .btn-ask {
+            border-radius: 20px;
+            padding: 12px 25px;
+            background-color: #007bff;
+            border: none;
+        }
+
+        .btn-ask:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>基于RAG的思政问答助手</h1>
+    <div class="chat-container" id="chatContainer">
+        <!-- 聊天记录会显示在这里 -->
+    </div>
+    <div class="input-group">
+        <input type="text" id="questionInput" class="form-control" placeholder="请输入你的问题..." aria-label="Question">
+        <button class="btn btn-primary btn-ask" id="askButton">提问</button>
+    </div>
+</div>
+
+<!-- 引入Bootstrap 5和jQuery JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#askButton').click(function() {
+            const question = $('#questionInput').val();
+            if (question.trim() === "") {
+                alert("请输入一个问题！");
+                return;
+            }
+
+            // 显示用户提问
+            $('#chatContainer').append(`
+                <div class="message user">
+                    <img src="https://img.icons8.com/color/48/000000/user-male-circle--v1.png" class="message-avatar">
+                    <div class="message-content">
+                        <strong>你：</strong>
+                        <p>${question}</p>
+                    </div>
+                </div>
+            `);
+
+            // 清空输入框
+            $('#questionInput').val('');
+
+            // 请求后端获取回答
+            $.post('/ask', { question: question }, function(data) {
+                if (data.answer) {
+                    // 显示模型的回答
+                    $('#chatContainer').append(`
+                        <div class="message bot">
+                            <img src="https://img.icons8.com/color/48/000000/robot-2.png" class="message-avatar">
+                            <div class="message-content">
+                                <strong>助手：</strong>
+                                <p>${data.answer}</p>
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    $('#chatContainer').append(`
+                        <div class="message bot">
+                            <img src="https://img.icons8.com/color/48/000000/robot-2.png" class="message-avatar">
+                            <div class="message-content">
+                                <strong>错误：</strong>
+                                <p>${data.error}</p>
+                            </div>
+                        </div>
+                    `);
+                }
+
+                // 滚动到底部
+                $('#chatContainer').scrollTop($('#chatContainer')[0].scrollHeight);
+            });
+        });
+
+        // 在按下回车时也能提交问题
+        $('#questionInput').keypress(function(e) {
+            if (e.which == 13) {
+                $('#askButton').click();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
